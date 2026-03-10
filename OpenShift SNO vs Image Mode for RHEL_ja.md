@@ -1,12 +1,32 @@
-# 1. Podmanは「コンテナ実行ツール」
+# OpenShift SNO と bootc のまとめ
 
-**Podman** は
+## 1. 基本的な役割の違い
+
+|            | **bootc**                           | **OpenShift SNO**               |
+| ---------- | ----------------------------------- | ------------------------------- |
+| 役割         | OSライフサイクル管理                         | Kubernetesプラットフォーム              |
+| ベース        | Red Hat Enterprise Linux Image Mode | Red Hat Enterprise Linux CoreOS |
+| コンテナ実行     | Podman                              | Kubernetes                      |
+| オーケストレーション | なし                                  | あり                              |
+| 管理対象       | OS + コンテナ                           | コンテナ / アプリケーション                 |
+| Kubernetes | 不要                                  | 必須                              |
+
+**整理**
+
+* **bootc → OSの管理**
+* **SNO → コンテナプラットフォーム**
+
+---
+
+# 2. bootcでもアプリは動く
+
+bootc環境では
 
 ```bash
-podman run container
+podman run <container>
 ```
 
-のように **単一ノードでコンテナを起動するツール**です。
+のように **Podmanでコンテナを実行可能**です。
 
 構成
 
@@ -15,220 +35,124 @@ Application Container
         ↓
 Podman
         ↓
-OS (RHEL Image Mode)
+bootc OS
         ↓
 Hardware
 ```
 
-これは非常にシンプルで、次のような用途には十分です。
+そのため
 
-### Podmanで十分なケース
-
-* IoT Gateway
-* 単一アプリケーション
-* Appliance
-* Embedded device
-
-つまり
-
-```
-1台
-1〜数コンテナ
-```
-
-の世界です。
+**単純なエッジアプリなら bootc だけでも十分動きます。**
 
 ---
 
-# 2. OpenShiftは「コンテナ運用プラットフォーム」
+# 3. SNOが必要になるケース
 
-一方 **OpenShift SNO** は
+SNOは **コンテナオーケストレーション**を提供します。
 
-コンテナの**運用管理**を提供します。
+**OpenShift SNO が提供する機能**
+
+* コンテナスケジューリング
+* 自動復旧（self-healing）
+* スケーリング
+* Operator管理
+* GitOps
+* Kubernetes API
 
 構成
 
 ```
 Application
       ↓
-OpenShift (Kubernetes)
+OpenShift / Kubernetes
       ↓
 RHCOS
       ↓
 Hardware
 ```
 
-OpenShiftが提供するもの
-
-* コンテナスケジューリング
-* 自動復旧（Self-healing）
-* スケーリング
-* Service discovery
-* Operator lifecycle
-* GitOps
-* セキュリティ管理
-
 つまり
 
-**複数アプリを継続的に運用するためのプラットフォーム**
+**複数アプリをプラットフォームとして運用する環境**
 
 です。
 
 ---
 
-# 3. 一番大きな違い
+# 4. エッジでの使い分け
 
-最大の違いは
+### bootc が向くケース
 
-**オーケストレーション**
-
-です。
-
-### Podman
-
-```
-podman run
-systemd
-```
-
-人が管理
-
----
-
-### OpenShift
-
-```
-Deployment
-ReplicaSet
-Operator
-```
-
-プラットフォームが管理
-
----
-
-# 4. 実際のエッジ運用で起きる問題
-
-例えば工場エッジで
-
-```
-AI inference
-Database
-Data pipeline
-Monitoring
-```
-
-などが動くとします。
-
-Podmanだけだと
-
-* 起動順序管理
-* 再起動
-* 依存関係
-* 更新
-
-を
-
-**すべて自分で作る必要があります。**
-
----
-
-# 5. OpenShiftが必要になる瞬間
-
-次のような条件になると
-
-**OpenShiftが有効になります**
-
-### 条件
-
-* 複数アプリ
-* 継続的デプロイ
-* 遠隔運用
-* 自動復旧
-* GitOps
-
-例
-
-```
-AI inference
-↓
-video pipeline
-↓
-analytics
-↓
-monitoring
-```
-
-このような構成です。
-
----
-
-# 6. エッジでの使い分け
-
-### Podman + Image Mode for RHEL
-
-用途
-
-```
-device / appliance
-```
-
-例
-
-* IoT gateway
-* retail device
-* vehicle system
+* IoT Gateway
+* 産業機器
+* 車両コンピュータ
+* Retail device
+* Appliance
 
 特徴
 
 ```
-single function
+少数コンテナ
+シンプル構成
 ```
 
 ---
 
-### OpenShift SNO
+### OpenShift SNO が向くケース
 
-用途
-
-```
-edge platform
-```
-
-例
-
-* 工場AI
+* AI推論サーバ
+* 工場データ分析
 * 画像解析
 * エッジデータ処理
 
 特徴
 
 ```
-multiple services
-continuous operation
+複数サービス
+継続運用
+Kubernetes管理
 ```
 
 ---
 
-# 7. シンプルな説明（顧客向け）
+# 5. Red Hatのエッジアーキテクチャ
 
-顧客にはこの説明が一番伝わります。
-
-**Podman**
+Red Hatの考え方は次のように整理できます。
 
 ```
-コンテナを動かすツール
+Small Edge
+bootc + Podman
+
+Medium Edge
+bootc + Kubernetes
+
+Large Edge
+OpenShift SNO
 ```
 
-**OpenShift**
+つまり
+
+**bootcはKubernetesの代替ではなく、OSレイヤの技術です。**
+
+---
+
+# 6. 最終まとめ
+
+**bootc**
+
+* OSをコンテナイメージとして管理
+* Podmanでコンテナ実行可能
+* 軽量なエッジデバイス向け
+
+**OpenShift SNO**
+
+* Kubernetesベースのコンテナプラットフォーム
+* アプリケーションのオーケストレーション
+* 高度なエッジプラットフォーム向け
+
+整理すると
 
 ```
-コンテナを運用するプラットフォーム
-```
-
-例
-
-```
-Podman = docker run
-OpenShift = cloud platform
+bootc = OS管理
+OpenShift SNO = コンテナプラットフォーム
 ```
