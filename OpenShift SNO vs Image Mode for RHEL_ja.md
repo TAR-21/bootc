@@ -1,8 +1,8 @@
-# OpenShift SNO と bootc のまとめ
+# OpenShift SNO と Image Mode for RHEL のまとめ
 
 ## 1. 基本的な役割の違い
 
-|            | **bootc**                           | **OpenShift SNO**               |
+|            | **Image Mode for RHEL**             | **OpenShift SNO**               |
 | ---------- | ----------------------------------- | ------------------------------- |
 | 役割         | OSライフサイクル管理                         | Kubernetesプラットフォーム              |
 | ベース        | Red Hat Enterprise Linux Image Mode | Red Hat Enterprise Linux CoreOS |
@@ -13,14 +13,14 @@
 
 **整理**
 
-* **bootc → OSの管理**
-* **SNO → コンテナプラットフォーム**
+* **Image Mode for RHEL → OSの管理**
+* **OpenShift SNO → コンテナプラットフォーム**
 
 ---
 
-# 2. bootcでもアプリは動く
+# 2. Image Mode for RHELでもアプリは動く
 
-bootc環境では
+Image Mode for RHEL 環境では
 
 ```bash
 podman run <container>
@@ -35,20 +35,20 @@ Application Container
         ↓
 Podman
         ↓
-bootc OS
+RHEL (Image Mode)
         ↓
 Hardware
 ```
 
 そのため
 
-**単純なエッジアプリなら bootc だけでも十分動きます。**
+**シンプルなエッジアプリであれば Image Mode for RHEL だけでも十分動作します。**
 
 ---
 
-# 3. SNOが必要になるケース
+# 3. OpenShift SNO が必要になるケース
 
-SNOは **コンテナオーケストレーション**を提供します。
+OpenShift SNO は **コンテナオーケストレーション**を提供します。
 
 **OpenShift SNO が提供する機能**
 
@@ -73,7 +73,7 @@ Hardware
 
 つまり
 
-**複数アプリをプラットフォームとして運用する環境**
+**複数アプリケーションをプラットフォームとして運用する環境**
 
 です。
 
@@ -81,7 +81,7 @@ Hardware
 
 # 4. エッジでの使い分け
 
-### bootc が向くケース
+### Image Mode for RHEL が向くケース
 
 * IoT Gateway
 * 産業機器
@@ -121,10 +121,10 @@ Red Hatの考え方は次のように整理できます。
 
 ```
 Small Edge
-bootc + Podman
+Image Mode for RHEL + Podman
 
 Medium Edge
-bootc + Kubernetes
+Image Mode for RHEL + Kubernetes
 
 Large Edge
 OpenShift SNO
@@ -132,13 +132,13 @@ OpenShift SNO
 
 つまり
 
-**bootcはKubernetesの代替ではなく、OSレイヤの技術です。**
+**Image Mode for RHEL は Kubernetes の代替ではなく、OSレイヤの技術です。**
 
 ---
 
 # 6. 最終まとめ
 
-**bootc**
+**Image Mode for RHEL**
 
 * OSをコンテナイメージとして管理
 * Podmanでコンテナ実行可能
@@ -153,6 +153,6 @@ OpenShift SNO
 整理すると
 
 ```
-bootc = OS管理
-OpenShift SNO = コンテナプラットフォーム
+Image Mode for RHEL = OS管理
+OpenShift SNO       = コンテナプラットフォーム
 ```
